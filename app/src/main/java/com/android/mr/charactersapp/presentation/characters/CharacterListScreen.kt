@@ -22,8 +22,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -35,16 +33,27 @@ import com.android.mr.charactersapp.domain.model.Character
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CharacterListScreen(
-    viewModel: CharacterViewModel,
+    /**viewModel: CharacterViewModel,*/
+    state: UiState,
+    onCharacterClick: (Character) -> Unit
+
 ) {
-    val state by viewModel.state.collectAsState()
+    //val state by viewModel.state.collectAsState()
+
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
+
+    // Extract count from state
+    val itemCount = when (state) {
+        is UiState.Success -> state.items.size
+        else -> 0
+    }
+
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             TopAppBar(
-                title = { Text("Characters") },
+                title = { Text("Characters - ${itemCount}") },
                 scrollBehavior = scrollBehavior
             )
         }
@@ -53,7 +62,8 @@ fun CharacterListScreen(
             when (state) {
                 is UiState.Loading -> LoadingView()
                 is UiState.Success -> CharacterListView(
-                    characters = (state as UiState.Success).items
+                    characters = (state as UiState.Success).items,
+                    onCharacterClick = onCharacterClick
                 )
                 is UiState.Error -> ErrorView(
                     message = (state as UiState.Error).message
@@ -67,13 +77,14 @@ fun CharacterListScreen(
 @Composable
 fun CharacterListView(
     characters: List<Character>,
+    onCharacterClick: (Character) -> Unit
 ) {
     LazyColumn {
         items(characters) { character ->
             HorizontalDivider(Modifier, DividerDefaults.Thickness, DividerDefaults.color)
             CharacterRow(
-                character = character
-                //onCharacterClick = { onCharacterClick(character) }
+                character = character,
+                onClick = { onCharacterClick(character) }
             )
             HorizontalDivider(Modifier, DividerDefaults.Thickness, DividerDefaults.color)
         }
@@ -81,10 +92,15 @@ fun CharacterListView(
 }
 
 @Composable
-fun CharacterRow(character: Character) {
+fun CharacterRow(
+    character: Character,
+    onClick: (Character) -> Unit
+) {
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .clickable(onClick = { onClick(character) })
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -110,7 +126,6 @@ fun CharacterRow(character: Character) {
                 style = MaterialTheme.typography.bodyMedium
             )
         }
-
     }
 }
 

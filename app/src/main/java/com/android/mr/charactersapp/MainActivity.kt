@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.android.mr.charactersapp.presentation.characters.CharacterListScreen
 import com.android.mr.charactersapp.presentation.characters.CharacterViewModel
+import com.android.mr.charactersapp.presentation.navigation.AppNavHost
 import com.android.mr.charactersapp.ui.theme.CharactersAppTheme
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -19,13 +20,13 @@ class MainActivity : ComponentActivity() {
 
     private val viewModel: CharacterViewModel by viewModels()
 
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             CharactersAppTheme {
-                CharacterListScreen(viewModel)
+                //CharacterListScreen(viewModel)
+                AppNavHost()
             }
         }
     }

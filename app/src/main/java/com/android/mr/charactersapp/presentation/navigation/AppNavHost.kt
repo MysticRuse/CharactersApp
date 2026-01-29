@@ -10,6 +10,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.android.mr.charactersapp.presentation.characters.CharacterDetailRoute
+import com.android.mr.charactersapp.presentation.characters.CharacterListRoute
 import com.android.mr.charactersapp.presentation.characters.CharacterViewModel
 import com.android.mr.charactersapp.presentation.characters.CharacterListScreen
 import com.android.mr.charactersapp.presentation.characters.UiState
@@ -27,8 +29,9 @@ fun AppNavHost(
         navController = navController,
         startDestination = Routes.CharacterList
     ) {
-        composable(Routes.CharacterList) {
-            CharacterListRoute(navController)
+        composable(route = Routes.CharacterList) {
+            CharacterListRoute(
+                navController = navController)
         }
 
         composable(
@@ -38,35 +41,10 @@ fun AppNavHost(
             )
         ) { backStackEntry ->
             val characterId = backStackEntry.arguments?.getInt("characterId")!!
-            CharacterDetailRoute(characterId = characterId)
+            CharacterDetailRoute(
+                characterId = characterId,
+                onBackClick = { navController.popBackStack() }
+            )
         }
     }
 }
-
-@Composable
-fun CharacterListRoute(navController: NavHostController) {
-    val viewModel: CharacterViewModel = hiltViewModel()
-    val state by viewModel.state.collectAsState()
-
-//    CharacterListScreen(
-//        state = state,
-//        onCharacterClick = { character ->
-//            navController.navigate("character_detail/${character.id}")
-//        }
-//    )
-}
-
-@Composable
-fun CharacterDetailRoute(characterId: Int) {
-    val viewModel: CharacterViewModel = hiltViewModel()
-    val state by viewModel.state.collectAsState()
-
-//    val character = state.success.firstOrNull { it.id == characterId }
-//    if (character != null) {
-//        CharacterDetailScreen(character = character)
-//    } else {
-//        // show loading/error UI
-//    }
-}
-
-
